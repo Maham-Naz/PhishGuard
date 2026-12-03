@@ -1,0 +1,47 @@
+{
+  "dataset_rows_after_cleaning": 188,
+  "class_counts": {
+    "1": 118,
+    "0": 70
+  },
+  "train_rows": 150,
+  "test_rows": 38,
+  "classification_report": {
+    "legitimate": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 14.0
+    },
+    "phishing": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 24.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 38.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 38.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      14,
+      0
+    ],
+    [
+      0,
+      24
+    ]
+  ],
+  "note": "Starter dataset is synthetic/template-based. Random split metrics are a smoke test only, not real-world generalization evidence."
+}

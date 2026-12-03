@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard – Real-Time Phishing Detection</title>
+    <!-- Favicon -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+    <style>
+        /* ==========================================================================
+           PHISHGUARD CYBERSECURITY SAAS DESIGN SYSTEM
+           ========================================================================== */
+        :root {
+            --bg-dark: #080d1a;
+            --bg-secondary: #0d1527;
+            --bg-surface: #111c35;
+            --bg-card: rgba(17, 28, 53, 0.75);
+            --border-color: rgba(59, 130, 246, 0.25);
+            --border-glow: rgba(6, 182, 212, 0.45);
+
+            --cyan: #06b6d4;
+            --cyan-glow: #22d3ee;
+            --cyan-bright: #38bdf8;
+            --blue: #3b82f6;
+            --blue-glow: #60a5fa;
+            --purple: #8b5cf6;
+            --purple-light: #c084fc;
+            --purple-dark: #6d28d9;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --text-subtle: #64748b;
+
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+
+            --sidebar-width: 260px;
+            --header-height: 72px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.14) 0%, transparent 45%),
+                linear-gradient(rgba(17, 28, 53, 0.35) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(17, 28, 53, 0.35) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: var(--border-glow);
+            box-shadow: 0 12px 40px 0 rgba(6, 182, 212, 0.2);
+        }
+
+        /* Typography & Neon Accents */
+        .text-gradient {
+            background: linear-gradient(135deg, var(--cyan-glow), var(--blue-glow), var(--purple-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .text-cyan {
+            color: var(--cyan-glow) !important;
+        }
+
+        .text-cyan-bright {
+            color: var(--cyan-bright) !important;
+        }
+
+        .text-purple {
+            color: var(--purple-light) !important;
+        }
+
+        /* Buttons */
+        .btn-cyber-primary {
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            color: #ffffff;
+            border: none;
+            font-weight: 600;
+            padding: 0.65rem 1.4rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .btn-cyber-primary:hover {
+            background: linear-gradient(135deg, #22d3ee, #60a5fa);
+            box-shadow: 0 6px 22px rgba(6, 182, 212, 0.55);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .btn-cyber-secondary {
+            background: rgba(17, 28, 53, 0.85);
+            color: var(--cyan-glow);
+            border: 1px solid var(--cyan);
+            font-weight: 600;
+            padding: 0.65rem 1.4rem;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 14px rgba(6, 182, 212, 0.15);
+        }
+
+        .btn-cyber-secondary:hover {
+            background: rgba(6, 182, 212, 0.18);
+            color: #ffffff;
+            border-color: var(--cyan-glow);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.35);
+        }
+
+        /* Badges */
+        .badge-phishing {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid var(--danger);
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-legitimate {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid var(--success);
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-high-risk {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid #ef4444;
+        }
+
+        .badge-med-risk {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid #f59e0b;
+        }
+
+        .badge-low-risk {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid #10b981;
+        }
+
+        /* Form Controls */
+        .form-control,
+        .form-select {
+            background-color: rgba(13, 21, 39, 0.85) !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-primary) !important;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--cyan-glow) !important;
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.25) !important;
+            background-color: rgba(15, 25, 48, 0.98) !important;
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Top Navigation Bar - Elegant & Streamlined */
+        .app-navbar {
+            background: rgba(8, 13, 26, 0.94);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            height: var(--header-height);
+            transition: all 0.3s ease;
+            padding: 0;
+        }
+
+
+        .navbar-brand-group {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.2s ease;
+            text-decoration: none;
+        }
+
+        .navbar-brand-group:hover {
+            text-decoration: none;
+            transform: scale(1.02);
+        }
+
+        .navbar-brand-text {
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.2s ease;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            line-height: 1;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* .navbar-brand-text .brand-sub {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            color: var(--text-muted);
+            margin-left: 0.4rem;
+        } */
+
+
+        .nav-logo-icon {
+            width: 33px;
+            height: 33px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.25));
+            border: 1px solid rgba(6, 182, 212, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cyan-glow);
+            font-size: 1.15rem;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.25);
+        }
+
+        /* Floating Center Nav Cluster */
+        .nav-center-cluster {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: rgba(13, 21, 39, 0.65);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 50rem;
+            padding: 0.25rem 0.4rem;
+        }
+
+        .cyber-nav-link {
+            color: #94a3b8 !important;
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 0.45rem 0.85rem !important;
+            border-radius: 50rem;
+            letter-spacing: 0.01em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid transparent;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .cyber-nav-link i {
+            color: #64748b;
+            font-size: 0.95rem;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        .cyber-nav-link:hover {
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .cyber-nav-link:hover i {
+            color: var(--cyan-glow);
+            transform: scale(1.1);
+        }
+
+        .cyber-nav-link.active {
+            color: #ffffff !important;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(59, 130, 246, 0.25));
+            border-color: rgba(34, 211, 238, 0.45);
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.25);
+            font-weight: 600;
+        }
+
+        .cyber-nav-link.active i {
+            color: var(--cyan-glow);
+        }
+
+        /* Right Actions */
+        .nav-right-cluster {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-admin-btn {
+            background: rgba(139, 92, 246, 0.12);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            color: #c084fc;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.42rem 0.85rem;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .nav-admin-btn:hover,
+        .nav-admin-btn.active {
+            background: rgba(139, 92, 246, 0.25);
+            color: #ffffff !important;
+            border-color: rgba(192, 132, 252, 0.6);
+            box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .nav-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: #34d399;
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.35rem 0.75rem;
+            border-radius: 50rem;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 991px) {
+            .app-navbar {
+                height: auto;
+                padding: 0.75rem 0;
+            }
+
+            .nav-center-cluster {
+                flex-direction: column;
+                background: transparent;
+                border: none;
+                border-radius: 0;
+                padding: 0;
+                gap: 0.35rem;
+                align-items: stretch;
+            }
+
+            .cyber-nav-link {
+                border-radius: 8px;
+                padding: 0.6rem 0.9rem !important;
+            }
+
+            .nav-right-cluster {
+                margin-top: 0.75rem;
+                padding-top: 0.75rem;
+                border-top: 1px solid rgba(59, 130, 246, 0.15);
+                justify-content: space-between;
+            }
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.cyan {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--cyan-glow);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .stat-icon.danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .stat-icon.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .stat-icon.purple {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--purple-light);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        /* Radar Spinner */
+        .radar-spinner {
+            width: 70px;
+            height: 70px;
+            border: 3px solid rgba(6, 182, 212, 0.2);
+            border-top: 3px solid var(--cyan-glow);
+            border-radius: 50%;
+            animation: spinRadar 1s linear infinite;
+            margin: 0 auto 1rem;
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+        }
+
+        @keyframes spinRadar {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Table Cyber */
+        .table-cyber {
+            width: 100%;
+            color: var(--text-primary);
+            border-collapse: separate;
+            border-spacing: 0 0.5rem;
+        }
+
+        .table-cyber th {
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 0.75rem 1rem;
+            border: none;
+        }
+
+        .table-cyber td {
+            background: rgba(17, 28, 53, 0.5);
+            padding: 1rem;
+            vertical-align: middle;
+            border-top: 1px solid rgba(59, 130, 246, 0.1);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .table-cyber tr td:first-child {
+            border-left: 1px solid rgba(59, 130, 246, 0.1);
+            border-top-left-radius: 8px;
+            border-bottom-left-radius: 8px;
+        }
+
+        .table-cyber tr td:last-child {
+            border-right: 1px solid rgba(59, 130, 246, 0.1);
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        /* Threat Gauge */
+        .risk-meter {
+            height: 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .risk-meter-fill {
+            height: 100%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .risk-meter-fill.low {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+
+        .risk-meter-fill.medium {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+
+        .risk-meter-fill.high {
+            background: linear-gradient(90deg, #ef4444, #f87171);
+        }
+
+        /* Footer */
+        .cyber-footer {
+            background: rgba(6, 10, 20, 0.96);
+            position: relative;
+            border-top: 1px solid transparent;
+            padding-top: 3.5rem;
+            padding-bottom: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-glow-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, rgba(6, 182, 212, 0.8) 25%, rgba(59, 130, 246, 0.8) 50%, rgba(139, 92, 246, 0.8) 75%, transparent 100%);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.6);
+        }
+
+        .footer-heading {
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .footer-heading::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 28px;
+            height: 2px;
+            background: var(--cyan-glow);
+            border-radius: 2px;
+            box-shadow: 0 0 8px rgba(6, 182, 212, 0.7);
+        }
+
+        .footer-link {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.7rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .footer-link:hover {
+            color: var(--cyan-bright) !important;
+            transform: translateX(4px);
+        }
+
+        .footer-status-box {
+            background: rgba(13, 21, 39, 0.85);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            padding: 1rem 1.2rem;
+        }
+
+        .pulse-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: var(--success);
+            display: inline-block;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+            animation: pulseDot 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseDot {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+
+            70% {
+                transform: scale(1.15);
+                box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        .footer-bottom-bar {
+            border-top: 1px solid rgba(59, 130, 246, 0.18);
+            padding-top: 1.5rem;
+            margin-top: 2.5rem;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+
+        .footer-disclaimer {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        /* View Container Switching */
+        .app-view {
+            display: none;
+            min-height: calc(100vh - var(--header-height) - 200px);
+            padding-bottom: 3rem;
+        }
+
+        .app-view.active-view {
+            display: block;
+            animation: fadeInView 0.35s ease;
+        }
+
+        @keyframes fadeInView {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ---- Added: classes referenced in markup but missing before ---- */
+        .bg-cyan { background-color: var(--cyan) !important; }
+        .bg-purple { background-color: var(--purple) !important; }
+        .border-cyan { border-color: var(--border-glow) !important; }
+        .border-purple { border-color: rgba(139, 92, 246, 0.45) !important; }
+        .cursor-pointer { cursor: pointer; }
+        .line-height-lg { line-height: 1.7; }
+        .letter-spacing-1 { letter-spacing: 0.01em; }
+        @media (min-width: 992px) {
+            .border-start-lg { border-left: 1px solid rgba(148, 163, 184, 0.35); }
+        }
+        .stat-icon.warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .badge-suspicious {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid var(--warning);
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        a[href="#"] { text-decoration: none; }
+        /* Bootstrap's text-muted is too dark on this theme */
+        .text-muted { color: #94a3b8 !important; }
+
+        /* =====================================================================
+           REFINED PRODUCT UI — restrained, consistent, production-style finish
+           Keeps existing markup, IDs and JavaScript hooks intact.
+           ===================================================================== */
+        :root {
+            --bg-dark: #0b111b;
+            --bg-secondary: #101a27;
+            --bg-surface: #152131;
+            --bg-card: #131f2d;
+            --border-color: #263747;
+            --border-glow: #3d746f;
+            --cyan: #65b7a7;
+            --cyan-glow: #83c9b9;
+            --cyan-bright: #9ad8ca;
+            --blue: #6d9fca;
+            --blue-glow: #8ab4d8;
+            --purple: #8e91bd;
+            --purple-light: #b4b5d8;
+            --purple-dark: #777ba9;
+            --text-primary: #e8eef3;
+            --text-secondary: #b4c0cb;
+            --text-muted: #91a0ae;
+            --text-subtle: #718191;
+            --header-height: 68px;
+        }
+
+        body {
+            background: #0b111b;
+            color: var(--text-primary);
+            line-height: 1.6;
+            background-image: radial-gradient(ellipse at 50% -25%, rgba(82, 133, 133, .10), transparent 58%);
+            background-attachment: fixed;
+        }
+
+        .app-navbar {
+            background: rgba(11, 17, 27, .97);
+            border-bottom: 1px solid #253342;
+            box-shadow: 0 5px 20px rgba(0,0,0,.16);
+            backdrop-filter: blur(12px);
+        }
+        .navbar-brand-group:hover { transform: none; }
+        .navbar-brand-text { font-size: 1.18rem; letter-spacing: -.035em; }
+        .nav-logo-icon {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: #1b3438; border: 1px solid #315651;
+            color: #8bcbbd; box-shadow: none;
+        }
+        .nav-center-cluster {
+            background: transparent; border: 0; border-radius: 0;
+            gap: .2rem; padding: 0;
+        }
+        .cyber-nav-link {
+            color: #9eacb9 !important; padding: .48rem .78rem !important;
+            border-radius: 7px; font-size: .82rem; transition: background .18s ease, color .18s ease;
+        }
+        .cyber-nav-link i { color: #8394a3; }
+        .cyber-nav-link:hover { color: #e8eef3 !important; background: #192634; }
+        .cyber-nav-link:hover i { color: #91cbbd; transform: none; }
+        .cyber-nav-link.active {
+            color: #b8e1d7 !important; background: #1a3335;
+            border-color: #315451; box-shadow: none;
+        }
+        .cyber-nav-link.active i { color: #91cbbd; }
+        .nav-admin-btn {
+            color: #c0c5df; background: #202438; border: 1px solid #383e59;
+            border-radius: 7px; box-shadow: none;
+        }
+        .nav-admin-btn:hover, .nav-admin-btn.active {
+            color: #fff !important; background: #292f49; border-color: #555c7b;
+            box-shadow: none; transform: none;
+        }
+        .nav-status-pill {
+            background: #142923; border: 1px solid #294a3f; color: #9bd1b8;
+        }
+        .pulse-dot { box-shadow: none; animation: none; }
+
+        .glass-card {
+            background: #131f2d;
+            border: 1px solid #293a49;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,.12);
+            backdrop-filter: none; -webkit-backdrop-filter: none;
+            transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+        }
+        .glass-card:hover {
+            border-color: #3b5c5d;
+            box-shadow: 0 10px 26px rgba(0,0,0,.18);
+        }
+        .text-gradient {
+            background: none; color: #a5d7cb;
+            -webkit-text-fill-color: currentColor;
+        }
+        .text-cyan, .text-cyan-bright { color: #8bcbbb !important; }
+        .text-purple { color: #b5b6d8 !important; }
+        .btn-cyber-primary {
+            background: #4f9688; color: #071512; border: 1px solid #4f9688;
+            border-radius: 8px; box-shadow: none; font-weight: 650;
+            transition: background .18s ease, border-color .18s ease;
+        }
+        .btn-cyber-primary:hover {
+            background: #65ad9e; border-color: #65ad9e; color: #071512;
+            box-shadow: none; transform: translateY(-1px);
+        }
+        .btn-cyber-secondary {
+            background: #1a2937; color: #c0d5d2; border: 1px solid #3a5557;
+            border-radius: 8px; box-shadow: none;
+        }
+        .btn-cyber-secondary:hover {
+            background: #223742; color: #e5f1ee; border-color: #527b75;
+            box-shadow: none; transform: translateY(-1px);
+        }
+        .form-control, .form-select {
+            background: #0e1823 !important; border: 1px solid #344655 !important;
+            color: #e8eef3 !important; border-radius: 8px; box-shadow: none;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #659e92 !important;
+            box-shadow: 0 0 0 3px rgba(101,158,146,.15) !important;
+            background: #101c28 !important;
+        }
+        .form-control::placeholder { color: #718292; }
+        .stat-card { padding: 1.25rem; }
+        .stat-icon {
+            width: 44px; height: 44px; border-radius: 10px;
+            font-size: 1.25rem; border: 1px solid transparent;
+        }
+        .stat-icon.cyan { background: #1b3435; color: #8bcbbb; border-color: #315451; }
+        .stat-icon.danger { background: #382329; color: #e69a9a; border-color: #5a353b; }
+        .stat-icon.success { background: #1b332b; color: #8dc6a8; border-color: #315443; }
+        .stat-icon.purple { background: #292a40; color: #b5b6d8; border-color: #414363; }
+        .stat-icon.warning { background: #3a3020; color: #e0bd80; border-color: #5b4a30; }
+        .table-cyber { border-spacing: 0; }
+        .table-cyber th {
+            color: #8e9eac; font-size: .7rem; letter-spacing: .07em;
+            border-bottom: 1px solid #30404e; padding: .8rem 1rem;
+        }
+        .table-cyber td {
+            background: transparent; border: 0; border-bottom: 1px solid #263643;
+            padding: .9rem 1rem; color: #c4ced7;
+        }
+        .table-cyber tr td:first-child, .table-cyber tr td:last-child {
+            border-left: 0; border-right: 0; border-radius: 0;
+        }
+        .table-cyber tbody tr:hover td { background: rgba(122,164,157,.055); }
+        .risk-meter { height: 8px; border-radius: 99px; background: #263441; }
+        .risk-meter-fill.low { background: #63a98c; }
+        .risk-meter-fill.medium { background: #c49c58; }
+        .risk-meter-fill.high { background: #c66e70; }
+        .badge-phishing, .badge-legitimate, .badge-suspicious {
+            border-radius: 5px; letter-spacing: .035em; font-size: .68rem;
+        }
+        .badge-phishing { background: #3a2429; color: #edaaaa; border-color: #754148; }
+        .badge-legitimate { background: #1c342b; color: #a3d4b7; border-color: #3b6850; }
+        .badge-high-risk { background: #3a2429; color: #edaaaa; border-color: #754148; }
+        .badge-med-risk { background: #3a3020; color: #e6c58b; border-color: #69532e; }
+        .badge-low-risk { background: #1c342b; color: #a3d4b7; border-color: #3b6850; }
+        .badge-suspicious { background: #3a3020; color: #e6c58b; border-color: #69532e; }
+        .cyber-footer {
+            background: #0d151f; border-top: 1px solid #263643;
+            padding-top: 2.7rem; padding-bottom: 1.6rem;
+        }
+        .footer-glow-line { display: none; }
+        .footer-heading { letter-spacing: .04em; font-size: .82rem; color: #d8e1e8; }
+        .footer-heading::after { background: #679d91; box-shadow: none; }
+        .footer-status-box { background: #14212c; border: 1px solid #2c414e; }
+        .footer-bottom-bar { border-color: #263643; }
+        .app-view { padding-bottom: 2.5rem; }
+        .app-view .container { max-width: 1240px; }
+        h1, h2, h3, h4, h5, h6 { letter-spacing: -.025em; }
+        .display-3 { font-size: clamp(2.45rem, 5vw, 4.1rem); line-height: 1.12; letter-spacing: -.055em; }
+        .lead { color: #aab8c4 !important; font-size: 1.08rem; line-height: 1.75; }
+        .radar-spinner { box-shadow: none; border-color: #2d4c4c; border-top-color: #83c9b9; }
+        .footer-link:hover { color: #9bd1c4 !important; transform: none; }
+        .alert-info.glass-card { background: #172a32; border-color: #34545a !important; }
+        .navbar-toggler { color: #a9d8cd !important; }
+        @media (max-width: 991px) {
+            .nav-center-cluster { align-items: stretch; }
+            .cyber-nav-link { border-radius: 7px; }
+            .nav-right-cluster { border-top-color: #293946; }
+            .app-navbar { padding: .55rem 0; }
+        }
+        @media (max-width: 575px) {
+            .display-3 { font-size: 2.35rem; }
+            .stat-card { padding: 1rem; }
+            .glass-card { border-radius: 10px; }
+            .app-view .container { padding-left: 1rem; padding-right: 1rem; }
+        }
+    
+
+        /* Final visual pass: restrained, consistent dashboard styling */
+        :root {
+            --bg-dark: #111820;
+            --bg-secondary: #17212b;
+            --bg-surface: #1b2733;
+            --bg-card: #1b2733;
+            --border-color: #30404e;
+            --border-glow: #526b7c;
+            --cyan: #83aeca;
+            --cyan-glow: #9bbbd0;
+            --cyan-bright: #a9c7da;
+            --blue: #789dbb;
+            --blue-glow: #9bb8d0;
+            --purple: #9299b4;
+            --purple-light: #b0b5c9;
+            --text-primary: #e5eaf0;
+            --text-secondary: #c0cad4;
+            --text-muted: #9aa8b5;
+        }
+        body {
+            background: #111820 !important;
+            background-image: none !important;
+            color: #e5eaf0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .glass-card, .stat-card, .footer-status-box {
+            background: #1b2733 !important;
+            border: 1px solid #30404e !important;
+            border-radius: 10px !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+        .glass-card:hover, .stat-card:hover {
+            border-color: #526b7c !important;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+        .app-navbar {
+            background: #151f29 !important;
+            border-bottom: 1px solid #30404e !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+        }
+        .nav-logo-icon { background: #263b4b !important; border-color: #405b70 !important; color: #b5cddd !important; }
+        .cyber-nav-link.active { background: #263746 !important; color: #e0e9f0 !important; border-color: #405568 !important; }
+        .cyber-nav-link:hover { background: #202e3a !important; }
+        .text-gradient { background: none !important; color: #c3d5e2 !important; -webkit-text-fill-color: currentColor !important; }
+        .text-cyan, .text-cyan-bright { color: #a9c5d8 !important; }
+        .text-purple { color: #b8bdd0 !important; }
+        .btn-cyber-primary {
+            background: #557f9d !important; color: #fff !important;
+            border: 1px solid #668da9 !important; border-radius: 7px !important;
+            box-shadow: none !important; font-weight: 600;
+        }
+        .btn-cyber-primary:hover { background: #628ca8 !important; transform: none !important; box-shadow: none !important; }
+        .btn-cyber-secondary {
+            background: #263542 !important; color: #d5e0e8 !important;
+            border: 1px solid #405363 !important; border-radius: 7px !important;
+            box-shadow: none !important;
+        }
+        .btn-cyber-secondary:hover { background: #304353 !important; transform: none !important; box-shadow: none !important; }
+        .form-control, .form-select, textarea {
+            background: #121c25 !important; color: #e5eaf0 !important;
+            border: 1px solid #40505e !important; border-radius: 7px !important;
+            box-shadow: none !important;
+        }
+        .form-control:focus, .form-select:focus, textarea:focus {
+            border-color: #789dbb !important; box-shadow: 0 0 0 2px rgba(120,157,187,.15) !important;
+        }
+        .stat-icon { box-shadow: none !important; }
+        .cyber-nav-link, .btn, .glass-card, a { transition: background-color .15s ease, border-color .15s ease, color .15s ease !important; }
+        .pulse-dot, .status-pulse, .glow, .neon, .scan-line { animation: none !important; box-shadow: none !important; }
+        .table-cyber { border-color: #30404e !important; }
+        .table-cyber th { background: #202d39 !important; color: #cbd6df !important; }
+        .table-cyber td { background: transparent !important; color: #d5dde5 !important; border-color: #30404e !important; }
+        .progress { background: #2a3946 !important; }
+        .progress-bar { box-shadow: none !important; }
+        .footer-bottom-bar { border-top: 1px solid #30404e !important; }
+        @media (max-width: 768px) {
+            .glass-card { border-radius: 9px !important; }
+            .stat-card { padding: 1rem !important; }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Top Navigation Bar - Elegant, Simple & Balanced -->
+    <nav class="navbar navbar-expand-lg app-navbar sticky-top">
+        <div class="container-fluid px-lg-4 px-3 d-flex align-items-center justify-content-between">
+            <!-- Brand Logo (Left) -->
+            <a class="navbar-brand-group" href="#" onclick="switchView('landing'); return false;">
+                <div class="nav-logo-icon">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <div class="navbar-brand-text">
+                    <span class="text-white">Phish</span><span class="text-cyan">Guard</span>
+                    <!-- <span class="brand-sub">AI DEFENSE</span> -->
+                </div>
+            </a>
+
+
+            <!-- Mobile Hamburger Toggle -->
+            <button class="navbar-toggler border-0 text-cyan p-1" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarContent" aria-label="Toggle navigation">
+                <i class="bi bi-list fs-2"></i>
+            </button>
+
+            <!-- Nav Content (Center Nav + Right Action Group) -->
+            <div class="collapse navbar-collapse justify-content-between" id="navbarContent">
+                <!-- Center Core Navigation Links -->
+                <div class="mx-auto my-2 my-lg-0">
+                    <div class="nav-center-cluster">
+                        <a class="cyber-nav-link active" id="nav-dashboard" href="#" onclick="switchView('dashboard'); return false;">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a class="cyber-nav-link" id="nav-url" href="#" onclick="switchView('url'); return false;">
+                            <i class="bi bi-link-45deg"></i>
+                            <span>URL Scanner</span>
+                        </a>
+                        <a class="cyber-nav-link" id="nav-email" href="#" onclick="switchView('email'); return false;">
+                            <i class="bi bi-envelope-exclamation"></i>
+                            <span>Email Scanner</span>
+                        </a>
+                        <a class="cyber-nav-link" id="nav-history" href="#" onclick="switchView('history'); return false;">
+                            <i class="bi bi-clock-history"></i>
+                            <span>History</span>
+                        </a>
+                        <a class="cyber-nav-link" id="nav-benchmarks" href="#" onclick="switchView('benchmarks'); return false;">
+                            <i class="bi bi-cpu"></i>
+                            <span>Analytics</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Utility Cluster -->
+                <div class="nav-right-cluster">
+                    <button class="nav-admin-btn" id="nav-admin" onclick="switchView('admin')">
+                        <i class="bi bi-shield-shaded"></i>
+                        <span>Admin Console</span>
+                    </button>
+                    <div class="nav-status-pill d-none d-xl-inline-flex">
+                        <span class="pulse-dot"></span>
+                        <span>Engine Live</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Global Alert Container -->
+    <div id="alertContainer" class="position-fixed top-0 end-0 p-3" style="z-index: 1090; max-width: 450px;"></div>
+
+    <!-- =========================================================================
+         VIEW 1: LANDING PAGE
+         ========================================================================= -->
+    <div id="view-landing" class="app-view">
+        <section class="py-5 text-center position-relative">
+            <div class="container py-lg-5">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <div
+                            class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill glass-card mb-4 border border-info-subtle">
+                            <span class="badge bg-cyan text-dark fw-bold">NEW</span>
+                            <span class="text-cyan small fw-medium">Real-Time Heuristic Detection Engine (URL + Email)</span>
+                        </div>
+                        <h1 class="display-3 fw-bold text-white mb-3 letter-spacing-1">
+                            Stay One Step Ahead of <br>
+                            <span class="text-gradient">Phishing Attacks.</span>
+                        </h1>
+                        <p class="lead text-secondary mb-5 mx-auto" style="max-width: 750px;">
+                            PhishGuard analyzes lexical URL dimensions and natural language cues in real time to
+                            neutralize social engineering attacks before compromise.
+                        </p>
+                        <div class="d-flex flex-wrap justify-content-center gap-3 mb-5">
+                            <button onclick="switchView('url')" class="btn btn-cyber-primary btn-lg px-4 py-3">
+                                <i class="bi bi-link-45deg me-1"></i> Launch URL Scanner
+                            </button>
+                            <button onclick="switchView('email')" class="btn btn-cyber-secondary btn-lg px-4 py-3">
+                                <i class="bi bi-envelope-exclamation me-1"></i> Launch Email Scanner
+                            </button>
+                        </div>
+
+                        <!-- Live Preview Card (computed by the detection engine on page load) -->
+                        <div class="glass-card p-4 text-start border-cyan shadow-lg mx-auto" style="max-width: 800px;">
+                            <div
+                                class="d-flex align-items-center justify-content-between mb-3 border-bottom border-secondary pb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-danger text-white" id="lp-tag">Analyzing...</span>
+                                    <span class="text-white small fw-semibold">Live Engine Preview (sample URL)</span>
+                                </div>
+                                <span class="badge bg-dark border border-secondary text-cyan" id="lp-risk">Risk: -</span>
+                            </div>
+                            <div class="p-3 bg-dark rounded border border-secondary mb-3 font-monospace text-warning small text-truncate"
+                                id="lp-url"></div>
+                            <div class="row g-2 small text-secondary" id="lp-indicators"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =========================================================================
+         VIEW 2: DASHBOARD
+         ========================================================================= -->
+    <div id="view-dashboard" class="app-view active-view">
+        <div class="container py-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                <div>
+                    <h2 class="fw-bold text-white mb-1">Threat Defense Dashboard</h2>
+                    <p class="text-secondary small mb-0">Real-time threat analytics and scan audit logs</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button onclick="switchView('url')" class="btn btn-cyber-primary btn-sm">
+                        <i class="bi bi-link-45deg me-1"></i> Scan New URL
+                    </button>
+                    <button onclick="switchView('email')" class="btn btn-cyber-secondary btn-sm">
+                        <i class="bi bi-envelope-exclamation me-1"></i> Scan Email Text
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 KPI Summary Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="glass-card stat-card">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-secondary small fw-semibold text-uppercase">URLs Scanned</span>
+                                <h3 class="fw-bold text-cyan mt-2 mb-0" id="dash-url-count">0</h3>
+                                <span class="text-muted" style="font-size: 0.75rem;" id="dash-url-sub">No URLs scanned yet</span>
+                            </div>
+                            <div class="stat-icon cyan"><i class="bi bi-link-45deg"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="glass-card stat-card">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-secondary small fw-semibold text-uppercase">Phishing Detected</span>
+                                <h3 class="fw-bold text-danger mt-2 mb-0" id="dash-phish-urls">0</h3>
+                                <span class="text-muted" style="font-size: 0.75rem;" id="dash-phish-sub">0 more suspicious</span>
+                            </div>
+                            <div class="stat-icon danger"><i class="bi bi-shield-x"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="glass-card stat-card">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-secondary small fw-semibold text-uppercase">Emails Analyzed</span>
+                                <h3 class="fw-bold text-purple mt-2 mb-0" id="dash-emails-analyzed">0</h3>
+                                <span class="text-muted" style="font-size: 0.75rem;" id="dash-emails-sub">0 flagged</span>
+                            </div>
+                            <div class="stat-icon purple"><i class="bi bi-envelope-check"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="glass-card stat-card">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-secondary small fw-semibold text-uppercase">Total Scans</span>
+                                <h3 class="fw-bold text-success mt-2 mb-0" id="dash-total-scans">0</h3>
+                                <span class="text-muted" style="font-size: 0.75rem;" id="dash-total-sub">0 legitimate • 0 suspicious</span>
+                            </div>
+                            <div class="stat-icon success"><i class="bi bi-activity"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart & Quick Launchers -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="glass-card p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-semibold text-white mb-0">Risk Severity Distribution</h5>
+                            <span class="badge bg-dark border border-secondary text-secondary">Your Scans</span>
+                        </div>
+                        <div style="height: 240px; position: relative;">
+                            <canvas id="dashRiskChart"></canvas>
+                        </div>
+                        <div class="d-flex justify-content-around mt-3 text-center small">
+                            <div>
+                                <span class="d-inline-block rounded-circle bg-success me-1"
+                                    style="width: 10px; height: 10px;"></span>
+                                <span class="text-secondary">Low Risk: <strong class="text-white"
+                                        id="legend-low">0</strong></span>
+                            </div>
+                            <div>
+                                <span class="d-inline-block rounded-circle bg-warning me-1"
+                                    style="width: 10px; height: 10px;"></span>
+                                <span class="text-secondary">Medium: <strong class="text-white"
+                                        id="legend-med">0</strong></span>
+                            </div>
+                            <div>
+                                <span class="d-inline-block rounded-circle bg-danger me-1"
+                                    style="width: 10px; height: 10px;"></span>
+                                <span class="text-secondary">High: <strong class="text-white"
+                                        id="legend-high">0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="row g-3 h-100">
+                        <div class="col-12">
+                            <div class="glass-card p-4 border-cyan">
+                                <div class="d-flex align-items-center gap-3 mb-2">
+                                    <div class="stat-icon cyan"><i class="bi bi-link-45deg fs-4"></i></div>
+                                    <div>
+                                        <h5 class="fw-semibold text-white mb-0">Instant URL Phishing Scanner</h5>
+                                        <p class="text-secondary small mb-0">Evaluates URL structure, domain and keyword features in real time</p>
+                                    </div>
+                                </div>
+                                <div class="input-group mt-3">
+                                    <input type="text" id="dashQuickUrlInput" class="form-control"
+                                        placeholder="https://example.com/login">
+                                    <button onclick="runQuickUrlScan()" class="btn btn-cyber-primary">
+                                        Analyze <i class="bi bi-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="glass-card p-4 border-purple">
+                                <div class="d-flex align-items-center gap-3 mb-2">
+                                    <div class="stat-icon purple"><i
+                                            class="bi bi-envelope-exclamation fs-4 text-purple"></i></div>
+                                    <div>
+                                        <h5 class="fw-semibold text-white mb-0">Email Content Inspector</h5>
+                                        <p class="text-secondary small mb-0">Detects urgency, credential requests, payment lures and risky links</p>
+                                    </div>
+                                </div>
+                                <p class="text-muted small mb-3">Detect fake urgency, password requests, and suspicious
+                                    wire triggers.</p>
+                                <button onclick="switchView('email')" class="btn btn-cyber-secondary w-100">
+                                    Open Email Scanner Console <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Scan History Table -->
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-semibold text-white mb-0">Recent Threat Scans</h5>
+                    <a href="#" onclick="switchView('history'); return false;"
+                        class="text-cyan text-decoration-none small fw-semibold cursor-pointer">
+                        View Complete History <i class="bi bi-chevron-right"></i>
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table-cyber" id="dashRecentScansTable">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Target Summary</th>
+                                <th>Prediction</th>
+                                <th>Risk Score</th>
+                                <th>Risk Level</th>
+                                <th>Timestamp</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashRecentScansBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         VIEW 3: URL SCANNER
+         ========================================================================= -->
+    <div id="view-url" class="app-view">
+        <div class="container py-4">
+            <div class="mb-4">
+                <h2 class="fw-bold text-white mb-1">URL Phishing Detector</h2>
+                <p class="text-secondary small mb-0">
+                    Rule-based lexical and structural evaluation. No network requests are made to the scanned address
+                </p>
+            </div>
+
+            <div class="alert alert-info glass-card border-info d-flex align-items-center mb-4">
+                <i class="bi bi-shield-check fs-4 me-3 text-cyan"></i>
+                <div>
+                    <strong class="text-white">Zero-Execution Sandbox Guarantee:</strong>
+                    <span class="text-secondary small d-block">
+                        This engine analyzes the structural anatomy of the URL string statically. It does not send HTTP
+                        requests or download content.
+                    </span>
+                </div>
+            </div>
+
+            <div class="glass-card p-4 p-md-5 mb-4 border-cyan">
+                <form id="urlStandaloneForm" onsubmit="handleUrlSubmit(event)">
+                    <label class="form-label text-white fw-semibold mb-2">Enter or Paste Web Address (URL)</label>
+                    <div class="input-group input-group-lg mb-2">
+                        <span class="input-group-text bg-dark border-secondary text-cyan"><i
+                                class="bi bi-globe"></i></span>
+                        <input type="text" class="form-control" id="standaloneUrlInput"
+                            placeholder="http://192.168.1.10/paypal-verify/login.php" required>
+                        <button class="btn btn-cyber-primary px-4" type="submit" id="urlSubmitBtn">
+                            <i class="bi bi-search me-1"></i> Analyze Threat
+                        </button>
+                    </div>
+
+                    <!-- Preset Samples -->
+                    <div class="border-top border-secondary pt-3 mt-4">
+                        <span class="text-muted small fw-semibold text-uppercase d-block mb-2"
+                            style="font-size: 0.72rem;">
+                            <i class="bi bi-lightning-charge text-warning me-1"></i> Quick Test Samples (1-Click Fill)
+                        </span>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-success"
+                                onclick="fillUrl('https://www.google.com/search?q=machine+learning+cybersecurity')">
+                                <i class="bi bi-check-circle me-1"></i> Google Search (Clean)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-success"
+                                onclick="fillUrl('https://github.com/torvalds/linux/releases')">
+                                <i class="bi bi-check-circle me-1"></i> GitHub Repo (Clean)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                onclick="fillUrl('http://192.168.1.10/paypal-verify/account-update.php?id=9421')">
+                                <i class="bi bi-radioactive me-1"></i> IP Address Phishing
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                onclick="fillUrl('http://paypal.com.account-verification-service.top/signin')">
+                                <i class="bi bi-radioactive me-1"></i> Subdomain Spoof
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                onclick="fillUrl('http://wallet-validation-restore.monster/connect/seed-phrase')">
+                                <i class="bi bi-radioactive me-1"></i> Crypto Seed Harvester
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Animated Radar Scan State -->
+                    <div id="urlRadarScan" class="text-center py-4" style="display: none;">
+                        <div class="radar-spinner"></div>
+                        <h5 class="text-cyan fw-semibold mb-1">Extracting URL features...</h5>
+                        <p class="text-secondary small mb-0">Scoring against phishing indicators</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         VIEW 4: EMAIL SCANNER
+         ========================================================================= -->
+    <div id="view-email" class="app-view">
+        <div class="container py-4">
+            <div class="mb-4">
+                <h2 class="fw-bold text-white mb-1">Email Phishing Detector</h2>
+                <p class="text-secondary small mb-0">
+                    Language-pattern and link analysis for social-engineering detection
+                </p>
+            </div>
+
+            <div class="glass-card p-4 p-md-5 mb-4 border-cyan">
+                <form id="emailStandaloneForm" onsubmit="handleEmailSubmit(event)">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label text-white fw-semibold mb-0">Paste Raw Email Content</label>
+                        <span id="standaloneCharCount" class="text-muted small">0 characters</span>
+                    </div>
+
+                    <textarea class="form-control font-monospace mb-3" id="standaloneEmailInput" rows="8"
+                        placeholder="Paste the suspicious email message body here..." oninput="updateCharCount()"
+                        required></textarea>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <button class="btn btn-cyber-primary px-4 py-2" type="submit" id="emailSubmitBtn">
+                            <i class="bi bi-cpu me-1"></i> Analyze Email
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" type="button"
+                            onclick="document.getElementById('standaloneEmailInput').value=''; updateCharCount();">
+                            Clear Text
+                        </button>
+                    </div>
+
+                    <!-- Preset Samples -->
+                    <div class="border-top border-secondary pt-3 mt-4">
+                        <span class="text-muted small fw-semibold text-uppercase d-block mb-2"
+                            style="font-size: 0.72rem;">
+                            <i class="bi bi-lightning-charge text-warning me-1"></i> Quick Test Scenarios (1-Click Fill)
+                        </span>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-success" onclick="fillEmail('work')">
+                                <i class="bi bi-check-circle me-1"></i> Sprint Notes (Clean)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-success"
+                                onclick="fillEmail('shipping')">
+                                <i class="bi bi-check-circle me-1"></i> Shipping Confirmation (Clean)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="fillEmail('paypal')">
+                                <i class="bi bi-radioactive me-1"></i> Account Suspension Phishing
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="fillEmail('ceo')">
+                                <i class="bi bi-radioactive me-1"></i> CEO Wire Fraud
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="fillEmail('irs')">
+                                <i class="bi bi-radioactive me-1"></i> IRS Tax Refund Scam
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Radar scan state -->
+                    <div id="emailRadarScan" class="text-center py-4" style="display: none;">
+                        <div class="radar-spinner"></div>
+                        <h5 class="text-cyan fw-semibold mb-1">Scanning language patterns...</h5>
+                        <p class="text-secondary small mb-0">Checking urgency, credential requests, links and payment lures</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         VIEW 5: DETAILED RESULTS REPORT
+         ========================================================================= -->
+    <div id="view-results" class="app-view">
+        <div class="container py-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge bg-dark border border-secondary text-uppercase text-cyan"
+                            id="res-badge-id">Scan Analysis</span>
+                        <span class="text-muted small" id="res-timestamp">Just now</span>
+                    </div>
+                    <h2 class="fw-bold text-white mb-0">Detailed Threat Intelligence Report</h2>
+                </div>
+                <div class="d-flex gap-2">
+                    <button id="copyResultBtn" class="btn btn-cyber-secondary btn-sm" onclick="copyReportText()">
+                        <i class="bi bi-clipboard me-1"></i> Copy Report Summary
+                    </button>
+                    <button class="btn btn-cyber-primary btn-sm" onclick="newAnalysis()">
+                        <i class="bi bi-arrow-repeat me-1"></i> New Analysis
+                    </button>
+                </div>
+            </div>
+
+            <!-- Master Verdict Card -->
+            <div class="glass-card p-4 p-md-5 mb-4 shadow-lg" id="res-verdict-card">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="stat-icon" id="res-verdict-icon"
+                                style="width: 65px; height: 65px; font-size: 2rem;">
+                                <i class="bi bi-shield-x"></i>
+                            </div>
+                            <div>
+                                <h3 class="fw-bold mb-0" id="res-verdict-title">Scan result</h3>
+                                <p class="text-secondary small mb-0 mt-1" id="res-model-used">Analysis generated by the PhishGuard heuristic engine</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-dark rounded border border-secondary mb-3">
+                            <span class="text-muted small text-uppercase fw-semibold d-block mb-1">Inspected
+                                Target:</span>
+                            <div class="font-monospace text-break text-light small" id="res-target-text"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 border-start-lg border-secondary ps-lg-4">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="text-secondary small fw-semibold text-uppercase">Risk Score</span>
+                                <span class="fs-4 fw-bold" id="res-prob-pct">0.0%</span>
+                            </div>
+                            <div class="risk-meter">
+                                <div class="risk-meter-fill high" id="res-meter-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 text-center">
+                            <div class="col-6">
+                                <div class="p-2 glass-card">
+                                    <span class="text-muted d-block small" style="font-size: 0.7rem;">RISK
+                                        CATEGORY</span>
+                                    <span class="badge badge-high-risk mt-1" id="res-risk-level">-</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-2 glass-card">
+                                    <span class="text-muted d-block small" style="font-size: 0.7rem;">SIGNALS FOUND</span>
+                                    <strong class="text-white fs-6 d-block mt-1" id="res-confidence">0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explanations & Indicators Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-5">
+                    <div class="glass-card p-4 h-100">
+                        <h5 class="fw-semibold text-white mb-3"><i
+                                class="bi bi-shield-exclamation text-cyan me-2"></i>Protective Recommendation</h5>
+                        <div class="p-3 rounded mb-3" id="res-rec-box"
+                            style="background: rgba(13, 21, 39, 0.8); border-left: 4px solid #ef4444;">
+                            <p class="text-light mb-0 small line-height-lg" id="res-recommendation"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="glass-card p-4 h-100">
+                        <h5 class="fw-semibold text-white mb-3"><i class="bi bi-radar text-warning me-2"></i>Detected
+                            Forensic Indicators</h5>
+                        <div class="d-flex flex-column gap-2" id="res-indicators-list"
+                            style="max-height: 280px; overflow-y: auto;">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         VIEW 6: SCAN HISTORY
+         ========================================================================= -->
+    <div id="view-history" class="app-view">
+        <div class="container py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold text-white mb-1">Threat Scan History</h2>
+                    <p class="text-secondary small mb-0">Audit logs and forensics for scans initiated by your session
+                    </p>
+                </div>
+                <button onclick="clearAllHistory()" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash me-1"></i> Clear Local History
+                </button>
+            </div>
+
+            <div class="btn-group mb-3" id="historyFilter" role="group" aria-label="Filter scans">
+                <button type="button" class="btn btn-sm btn-outline-info active" data-filter="all" onclick="setHistoryFilter('all')">All <span class="cnt badge bg-dark">0</span></button>
+                <button type="button" class="btn btn-sm btn-outline-info" data-filter="url" onclick="setHistoryFilter('url')">URLs <span class="cnt badge bg-dark">0</span></button>
+                <button type="button" class="btn btn-sm btn-outline-info" data-filter="email" onclick="setHistoryFilter('email')">Emails <span class="cnt badge bg-dark">0</span></button>
+            </div>
+
+            <div class="glass-card p-4">
+                <div class="table-responsive">
+                    <table class="table-cyber">
+                        <thead>
+                            <tr>
+                                <th>Scan ID</th>
+                                <th>Type</th>
+                                <th>Target Summary</th>
+                                <th>Prediction</th>
+                                <th>Risk Score</th>
+                                <th>Risk Category</th>
+                                <th>Timestamp</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         VIEW 7: AI BENCHMARKS & MODEL METRICS
+         ========================================================================= -->
+    <div id="view-benchmarks" class="app-view">
+        <div class="container py-4">
+            <div class="mb-4">
+                <h2 class="fw-bold text-white mb-1">Analytics &amp; Engine Self-Test</h2>
+                <p class="text-secondary small mb-0">Live statistics from your own scans, plus an accuracy test of the detection engine that runs in your browser</p>
+            </div>
+
+            <div class="alert glass-card border-warning d-flex align-items-start mb-4">
+                <i class="bi bi-info-circle fs-4 me-3 text-warning"></i>
+                <div class="small text-secondary">
+                    <strong class="text-white">How to read these numbers:</strong>
+                    PhishGuard is a rule-based heuristic engine, not a trained machine-learning model. The self-test uses a
+                    small hand-labelled sample set, so its percentages are indicative only and are not a research benchmark.
+                    The misclassified samples are listed on purpose.
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4 text-center">
+                <div class="col-md-3 col-6"><div class="glass-card p-3"><span class="text-muted small text-uppercase">Your Scans</span><h3 class="fw-bold text-cyan mt-1 mb-0" id="an-total">0</h3></div></div>
+                <div class="col-md-3 col-6"><div class="glass-card p-3"><span class="text-muted small text-uppercase">Flagged Rate</span><h3 class="fw-bold text-danger mt-1 mb-0" id="an-rate">0%</h3></div></div>
+                <div class="col-md-3 col-6"><div class="glass-card p-3"><span class="text-muted small text-uppercase">Avg URL Risk</span><h3 class="fw-bold text-purple mt-1 mb-0" id="an-url-avg">0</h3></div></div>
+                <div class="col-md-3 col-6"><div class="glass-card p-3"><span class="text-muted small text-uppercase">Avg Email Risk</span><h3 class="fw-bold text-warning mt-1 mb-0" id="an-email-avg">0</h3></div></div>
+            </div>
+
+            <div class="glass-card p-4 mb-4">
+                <h5 class="fw-semibold text-white mb-3">Most Frequently Triggered Indicators (your scans)</h5>
+                <div id="an-top-indicators"></div>
+            </div>
+
+            <div id="st-url"></div>
+            <div id="st-email"></div>
+
+            <div class="glass-card p-4 mb-4">
+                <h5 class="fw-semibold text-white mb-3">What the engine checks</h5>
+                <div class="row g-4 small text-secondary">
+                    <div class="col-md-6">
+                        <strong class="text-cyan d-block mb-2">URL checks</strong>
+                        IP-address hosts, "@" credential trick, brand impersonation and look-alike (typosquat) domains,
+                        abused TLDs, URL shorteners, punycode, sensitive keywords in host and path, redirect parameters,
+                        subdomain depth, hyphens, long URLs, odd ports, executable downloads, missing HTTPS.
+                    </div>
+                    <div class="col-md-6">
+                        <strong class="text-purple d-block mb-2">Email checks</strong>
+                        Artificial urgency, account-suspension threats, credential and card requests, verification pretexts,
+                        payment/gift-card/crypto requests, prize and refund lures, secrecy tactics, authority impersonation,
+                        risky attachments, brand/link mismatch, plus every link inside the email scored by the URL engine.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         VIEW 8: ADMIN TELEMETRY
+         ========================================================================= -->
+    <div id="view-admin" class="app-view">
+        <div class="container py-4">
+            <div class="mb-4">
+                <span class="badge bg-purple text-white text-uppercase">SECURITY OPERATIONS CENTER</span>
+                <h2 class="fw-bold text-white mb-0">Session Telemetry</h2>
+                <p class="text-secondary small mb-0">Live totals from scans stored in this browser. <span id="adm-today">0</span> scan(s) today.</p>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="glass-card stat-card">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-secondary small fw-semibold text-uppercase">Total Scans</span>
+                                <h3 class="fw-bold text-cyan mt-2 mb-0" id="adm-total">0</h3>
+                            </div>
+                            <div class="stat-icon cyan"><i class="bi bi-cpu-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="glass-card stat-card">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-secondary small fw-semibold text-uppercase">Phishing Detected</span>
+                                <h3 class="fw-bold text-danger mt-2 mb-0" id="adm-phish">0</h3>
+                            </div>
+                            <div class="stat-icon danger"><i class="bi bi-shield-slash-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="glass-card stat-card">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-secondary small fw-semibold text-uppercase">Suspicious</span>
+                                <h3 class="fw-bold text-warning mt-2 mb-0" id="adm-susp">0</h3>
+                            </div>
+                            <div class="stat-icon warning"><i class="bi bi-shield-exclamation"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="glass-card stat-card">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-secondary small fw-semibold text-uppercase">Legitimate Cleared</span>
+                                <h3 class="fw-bold text-success mt-2 mb-0" id="adm-legit">0</h3>
+                            </div>
+                            <div class="stat-icon success"><i class="bi bi-check-all"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-4">
+                <h5 class="fw-semibold text-white mb-3">Scans in the Last 7 Days</h5>
+                <div style="height: 250px;">
+                    <canvas id="adminGlobalChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Cybersecurity Footer -->
+    <footer class="cyber-footer">
+        <div class="footer-glow-line"></div>
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="stat-icon cyan" style="width: 38px; height: 38px;">
+                            <i class="bi bi-shield-lock-fill text-cyan fs-5"></i>
+                        </div>
+                        <div>
+                            <span class="fw-bold fs-4 text-white">Phish<span class="text-cyan">Guard</span></span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <span class="badge bg-dark border border-info-subtle text-cyan px-2 py-1 small fw-semibold">
+                            <i class="bi bi-broadcast me-1"></i> "Detect Threats Before They Strike."
+                        </span>
+                    </div>
+                    <p class="small mb-3" style="color: #cbd5e1;">
+                        Standalone phishing detection interface featuring real-time URL parsing, email language analysis,
+                        and explainable risk scoring.
+                    </p>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="footer-heading">Navigation</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><a href="#" onclick="switchView('dashboard'); return false;" class="footer-link"><i class="bi bi-chevron-right"></i>
+                                Dashboard</a></li>
+                        <li><a href="#" onclick="switchView('url'); return false;" class="footer-link"><i class="bi bi-chevron-right"></i> URL
+                                Scanner</a></li>
+                        <li><a href="#" onclick="switchView('email'); return false;" class="footer-link"><i class="bi bi-chevron-right"></i>
+                                Email Scanner</a></li>
+                        <li><a href="#" onclick="switchView('history'); return false;" class="footer-link"><i class="bi bi-chevron-right"></i>
+                                Scan History</a></li>
+                        <li><a href="#" onclick="switchView('benchmarks'); return false;" class="footer-link"><i
+                                    class="bi bi-chevron-right"></i> Analytics</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6 col-6">
+                    <h6 class="footer-heading">Detection Engine</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <span class="text-white small fw-semibold d-block"><i
+                                    class="bi bi-check2-circle text-cyan me-1"></i> URL Heuristic Analyzer</span>
+                            <span class="small" style="color: #94a3b8; font-size: 0.75rem;">Structure &bull; Domain &bull; Brand checks</span>
+                        </li>
+                        <li class="mb-2">
+                            <span class="text-white small fw-semibold d-block"><i
+                                    class="bi bi-check2-circle text-purple me-1"></i> Email Language Analyzer</span>
+                            <span class="small" style="color: #94a3b8; font-size: 0.75rem;">Pattern rules &bull; Link scoring</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="footer-heading">Telemetry Status</h6>
+                    <div class="footer-status-box mb-2">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <span class="text-white small fw-semibold d-flex align-items-center gap-2">
+                                <span class="pulse-dot"></span> Engine Status
+                            </span>
+                            <span class="badge bg-success text-white small fw-bold">ONLINE</span>
+                        </div>
+                        <span class="small" style="color: #cbd5e1; font-size: 0.75rem;">Detection services available</span>
+                    </div>
+                    <span class="small" style="color: #94a3b8; font-size: 0.75rem;">University AI Lab Project &bull;
+                        2026</span>
+                </div>
+            </div>
+
+            <div class="footer-bottom-bar">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-6 text-center text-md-start">
+                        <span style="color: #e2e8f0; font-weight: 500;">
+                            &copy; 2026 <strong class="text-white">PhishGuard Platform</strong>. AI Lab Project
+                        </span>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">
+                        <span class="footer-disclaimer">
+                            <i class="bi bi-info-circle text-cyan me-1"></i>
+                            Heuristic risk estimation for educational and defensive analysis. Not a substitute for professional security tools.
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Detection engine + UI (all values computed live from user input) -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+
+</html>

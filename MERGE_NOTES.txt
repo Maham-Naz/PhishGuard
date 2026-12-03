@@ -1,0 +1,6 @@
+Merged from the three supplied inputs:
+- index(1).html: original PhishGuard single-page UI and browser-side analytics/self-test.
+- cyberguardd.zip: lightweight Flask/rule-scoring prototype concepts.
+- zunn.zip: URL feature extraction, trained URL ensemble, training source, and URL documentation.
+
+The final application uses the zunn URL ML pipeline and a combined SQLite database. The supplied UI was retained and its scan submission was connected to the Flask API. Email scanning is implemented as explainable heuristic rules; no email ML model file was supplied.
